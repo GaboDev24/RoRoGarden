@@ -369,6 +369,15 @@ export const copy = {
     dismissBtn: 'Ahora no',
   },
 
+  checkUpdate: {
+    btn: 'Comprobar actualizaciones',
+    checking: 'Revisando...',
+    upToDate: 'Ya tenés la última versión. 🌿',
+    available: '¡Hay una versión nueva!',
+    restartBtn: 'Reiniciar y actualizar',
+    errorMsg: 'No se pudo verificar. Intentá más tarde.',
+  },
+
   storageFullWarning: 'El almacenamiento de este dispositivo está lleno o no disponible. Te recomendamos exportar una copia de tus datos desde Ajustes.',
 } as const
 

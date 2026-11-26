@@ -70,13 +70,14 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
-        // Estrategia cache-first para activos, red-primero para html
+        // Estrategia cache-first para activos
         runtimeCaching: [],
         // Limpiar caches viejos
         cleanupOutdatedCaches: true,
-        // Precachear todo
+        // skipWaiting: el nuevo SW espera a que el usuario confirme (prompt mode)
+        // Se activa vía postMessage({ type: 'SKIP_WAITING' }) desde la UI
         skipWaiting: false,
-        clientsClaim: false,
+        clientsClaim: true,
       },
       devOptions: {
         enabled: false,

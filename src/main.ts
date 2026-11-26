@@ -181,12 +181,56 @@ function navigate(): void {
 // También mostrar aviso suave de actualización del service worker
 // (el SW registrado por vite-plugin-pwa dispara este evento)
 if ('serviceWorker' in navigator) {
+  // 1) Escuchar cuando el nuevo SW toma el control → notificar a la UI
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     // El SW tomó el control → hay actualización disponible
     // No recargar automáticamente; mostrar tarjeta suave en el jardín
     // (Ver Jardin.ts que escucha el evento 'swUpdated')
     document.dispatchEvent(new CustomEvent('swUpdated'))
   })
+
+  // 2) Cuando vuelve la pestaña al foco, verificar si hay un SW nuevo esperando
+  //    Esto soluciona el problema en mobile PWA donde el navegador no hace
+  //    registro.update() automáticamente mientras la app está en background.
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      navigator.serviceWorker.ready.then((registration) => {
+        registration.update().catch(() => { /* sin red, ignorar silenciosamente */ })
+      }).catch(() => { /* SW no disponible, ignorar */ })
+    }
+  })
+
+  // 3) Exponer helper global para que Ajustes.ts pueda disparar una comprobación manual
+  ;(window as any).__swCheckUpdate = async (): Promise<'up-to-date' | 'available' | 'error'> => {
+    try {
+      const registration = await navigator.serviceWorker.ready
+      await registration.update()
+      // Dar tiempo al navegador para detectar el nuevo SW
+      return new Promise((resolve) => {
+        setTimeout(() => {
+          const hasWaiting = !!registration.waiting
+          resolve(hasWaiting ? 'available' : 'up-to-date')
+        }, 2000)
+      })
+    } catch {
+      return 'error'
+    }
+  }
+
+  // 4) Exponer helper para activar el SW en espera (skipWaiting + reload)
+  ;(window as any).__swApplyUpdate = () => {
+    navigator.serviceWorker.ready.then((registration) => {
+      if (registration.waiting) {
+        registration.waiting.postMessage({ type: 'SKIP_WAITING' })
+        // Esperar a que el controllerchange dispare antes de recargar
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          window.location.reload()
+        }, { once: true })
+      } else {
+        window.location.reload()
+      }
+    }).catch(() => window.location.reload())
+  }
 }
 
 // Escuchar cambios de hash y navegación del historial

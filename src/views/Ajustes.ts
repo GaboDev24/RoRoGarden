@@ -1162,10 +1162,71 @@ export function renderAjustes(container: HTMLElement): () => void {
   updateBtn.className = 'btn-primary'
   updateBtn.style.marginTop = 'var(--space-xs)'
   updateBtn.textContent = copy.updateReady.updateBtn
-  updateBtn.addEventListener('click', () => window.location.reload())
+  updateBtn.addEventListener('click', () => {
+    // Usar skipWaiting + reload en vez de reload directo
+    if ((window as any).__swApplyUpdate) {
+      ;(window as any).__swApplyUpdate()
+    } else {
+      window.location.reload()
+    }
+  })
   updateCard.appendChild(updateBtn)
 
   appGroup.appendChild(updateCard)
+
+  // Botón "Comprobar actualizaciones" (manual)
+  const checkUpdateBtn = document.createElement('button')
+  checkUpdateBtn.type = 'button'
+  checkUpdateBtn.className = 'btn-action btn-secondary'
+  checkUpdateBtn.textContent = copy.checkUpdate.btn
+  checkUpdateBtn.addEventListener('click', async () => {
+    checkUpdateBtn.disabled = true
+    checkUpdateBtn.textContent = copy.checkUpdate.checking
+
+    // Si ya hay un SW esperando, mostrar tarjeta directamente
+    if ('serviceWorker' in navigator) {
+      try {
+        const reg = await navigator.serviceWorker.ready
+        if (reg.waiting) {
+          checkUpdateBtn.textContent = copy.checkUpdate.available
+          checkUpdateBtn.disabled = false
+          updateCard.style.display = 'block'
+          return
+        }
+      } catch { /* ignorar */ }
+    }
+
+    // Si no, llamar a __swCheckUpdate (definido en main.ts)
+    const check = (window as any).__swCheckUpdate
+    if (check) {
+      const result: 'up-to-date' | 'available' | 'error' = await check()
+      if (result === 'available') {
+        checkUpdateBtn.textContent = copy.checkUpdate.available
+        checkUpdateBtn.disabled = false
+        updateCard.style.display = 'block'
+      } else if (result === 'error') {
+        checkUpdateBtn.textContent = copy.checkUpdate.errorMsg
+        checkUpdateBtn.disabled = false
+        setTimeout(() => {
+          checkUpdateBtn.textContent = copy.checkUpdate.btn
+        }, 4000)
+      } else {
+        checkUpdateBtn.textContent = copy.checkUpdate.upToDate
+        checkUpdateBtn.disabled = false
+        setTimeout(() => {
+          checkUpdateBtn.textContent = copy.checkUpdate.btn
+        }, 4000)
+      }
+    } else {
+      // No hay SW (dev mode o contexto sin SW)
+      checkUpdateBtn.textContent = copy.checkUpdate.upToDate
+      checkUpdateBtn.disabled = false
+      setTimeout(() => {
+        checkUpdateBtn.textContent = copy.checkUpdate.btn
+      }, 4000)
+    }
+  })
+  appGroup.appendChild(checkUpdateBtn)
 
   // Escuchar evento de SW actualizado
   document.addEventListener('swUpdated', () => {
