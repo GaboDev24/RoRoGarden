@@ -42,6 +42,7 @@ import {
   getEquippedItems,
   type WardrobeSlot,
 } from '../wardrobe'
+import { getUnseen, markSeen } from '../whatsNew'
 
 /**
  * Vista #/jardin — El escenario vivo y personal de RoRoGarden (Etapa 4).
@@ -716,6 +717,54 @@ export function renderJardin(container: HTMLElement): () => void {
       color: var(--color-tinta);
       line-height: 1.4;
       margin: 0;
+    }
+
+    /* ── Cartel "¿Qué hay de nuevo?" ── */
+    .whats-new-card {
+      border-color: var(--color-bosque);
+      background: linear-gradient(
+        160deg,
+        var(--color-menta) 0%,
+        var(--color-crema) 60%
+      );
+      position: relative;
+    }
+
+    .whats-new-chip {
+      display: inline-block;
+      font-family: var(--font-pixel);
+      font-size: 0.5rem;
+      color: var(--color-crema);
+      background-color: var(--color-bosque);
+      padding: 3px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+
+    .whats-new-emoji {
+      font-size: 2.5rem;
+      line-height: 1;
+      /* Respeta prefers-reduced-motion: animación desactivada si se prefiere */
+      animation: whatsNewBounce 0.6s ease-out both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .whats-new-emoji {
+        animation: none;
+      }
+    }
+
+    @keyframes whatsNewBounce {
+      0%   { transform: scale(0.5); opacity: 0; }
+      70%  { transform: scale(1.15); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+
+    .whats-new-btn-row {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      width: 100%;
     }
 
     .name-input {
@@ -1848,6 +1897,91 @@ export function renderJardin(container: HTMLElement): () => void {
     updateAcomodarUI()
   }
 
+  // ── 4b. Modal "¿Qué hay de nuevo?" (primera apertura tras actualización) ──
+  // Solo se muestra si no hay regalo diario ni pregunta de nombre pendientes,
+  // para no apilar modales. Se guarda en localStorage con markSeen().
+  const unseenNews = getUnseen()
+  const showWhatsNew = unseenNews !== null && !pendingGift &&
+    (gardenState.frogNameAnswered || gardenState.frogName !== null)
+
+  if (showWhatsNew && unseenNews) {
+    const newsEntry = unseenNews
+    const newsOverlay = document.createElement('div')
+    newsOverlay.className = 'modal-overlay'
+    newsOverlay.setAttribute('role', 'dialog')
+    newsOverlay.setAttribute('aria-modal', 'true')
+    newsOverlay.setAttribute('aria-labelledby', 'whats-new-title')
+
+    const newsModal = document.createElement('div')
+    newsModal.className = 'modal-card whats-new-card'
+
+    // Chip "Novedad" en la parte superior
+    const chip = document.createElement('span')
+    chip.className = 'whats-new-chip'
+    chip.textContent = '✨ Novedad'
+    chip.setAttribute('aria-hidden', 'true')
+
+    // Emoji grande
+    const emojiEl = document.createElement('div')
+    emojiEl.className = 'whats-new-emoji'
+    emojiEl.textContent = newsEntry.emoji
+    emojiEl.setAttribute('aria-hidden', 'true')
+
+    // Título
+    const newsTitle = document.createElement('h2')
+    newsTitle.id = 'whats-new-title'
+    newsTitle.className = 'modal-title'
+    newsTitle.textContent = newsEntry.title
+
+    // Descripción
+    const newsDesc = document.createElement('p')
+    newsDesc.className = 'modal-desc'
+    newsDesc.textContent = newsEntry.description
+
+    // Fila de botones
+    const btnRow = document.createElement('div')
+    btnRow.className = 'whats-new-btn-row'
+
+    // Botón de acción opcional (ej: "Ir a vestirlo")
+    if (newsEntry.actionLabel && newsEntry.actionRoute) {
+      const actionBtn = document.createElement('button')
+      actionBtn.type = 'button'
+      actionBtn.className = 'btn-primary'
+      actionBtn.textContent = newsEntry.actionLabel
+      actionBtn.addEventListener('click', () => {
+        markSeen(newsEntry.id)
+        newsOverlay.remove()
+        // Si la ruta es el jardín mismo, simplemente activamos el modo vestir
+        if (newsEntry.actionRoute === '#/jardin') {
+          document.dispatchEvent(new CustomEvent('openVestirMode'))
+        } else {
+          window.location.hash = newsEntry.actionRoute!
+        }
+      })
+      btnRow.appendChild(actionBtn)
+    }
+
+    // Botón de cerrar
+    const dismissNewsBtn = document.createElement('button')
+    dismissNewsBtn.type = 'button'
+    dismissNewsBtn.className = 'action-btn'
+    dismissNewsBtn.textContent = newsEntry.dismissLabel
+    dismissNewsBtn.addEventListener('click', () => {
+      markSeen(newsEntry.id)
+      newsOverlay.remove()
+    })
+    btnRow.appendChild(dismissNewsBtn)
+
+    newsModal.appendChild(chip)
+    newsModal.appendChild(emojiEl)
+    newsModal.appendChild(newsTitle)
+    newsModal.appendChild(newsDesc)
+    newsModal.appendChild(btnRow)
+    newsOverlay.appendChild(newsModal)
+    section.appendChild(newsOverlay)
+    dismissNewsBtn.focus()
+  }
+
   // ── 5. Modal de Regalo Diario (si corresponde) ──
   if (pendingGift) {
     const gift = pendingGift
@@ -1968,11 +2102,21 @@ export function renderJardin(container: HTMLElement): () => void {
     section.appendChild(overlay)
   }
 
+  // Listener para abrir el panel "Vestir" desde el modal de novedades
+  const onOpenVestirMode = () => {
+    isVestirMode = true
+    isAcomodarMode = false
+    updateAcomodarUI()
+    vestirTopBtn.focus()
+  }
+  document.addEventListener('openVestirMode', onOpenVestirMode, { once: true })
+
   // Cleanup
   return () => {
     if (animFrameId) cancelAnimationFrame(animFrameId)
     document.removeEventListener('visibilitychange', onVisibilityChange)
     window.removeEventListener('keydown', onKeyDown)
+    document.removeEventListener('openVestirMode', onOpenVestirMode)
     if (frogHopTimer) clearTimeout(frogHopTimer)
     container.classList.remove('container-jardin-pc')
     style.remove()

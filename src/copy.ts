@@ -47,6 +47,7 @@ export const copy = {
     frogNameSkip: 'Dejarlo sin nombre',
     frogNameSave: 'Guardarlo',
     frogTap: ['¡Hola!', 'Un salto chiquito.', '¿Buen día?', '¡Croac!'],
+    whatsNewDismiss: '¡Qué bueno!',
     giftTitle: 'Alguien pasó a visitarte.',
     giftMessage: 'Un nuevo compañero para tu jardín.',
     giftDismiss: '¡Qué lindo!',
