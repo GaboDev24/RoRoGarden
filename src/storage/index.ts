@@ -54,6 +54,7 @@ export const DEFAULT_GARDEN_STATE: GardenState = {
   gardenAnimationsEnabled: true,
   hemisphere: 'sur',
   frogNameAnswered: false,
+  frogOutfit: {},
 
   // Campos Etapa 5
   showWeekInGarden: true,
@@ -495,12 +496,25 @@ export function importBackup(jsonString: string): StorageResult<{ imported: numb
         gs.dismissedPatternIds === undefined ||
         (Array.isArray(gs.dismissedPatternIds) && gs.dismissedPatternIds.every((id: any) => typeof id === 'string'))
 
+      const isValidFrogOutfit =
+        gs.frogOutfit === undefined ||
+        (typeof gs.frogOutfit === 'object' &&
+          gs.frogOutfit !== null &&
+          !Array.isArray(gs.frogOutfit) &&
+          ['cabeza', 'ojos', 'cuerpo', 'patitas'].every(
+            (slot) =>
+              gs.frogOutfit[slot] === undefined ||
+              gs.frogOutfit[slot] === null ||
+              typeof gs.frogOutfit[slot] === 'string'
+          ))
+
       if (
         !isValidPlacements ||
         !isValidFrogName ||
         !isValidReminders ||
         !isValidBooleans ||
-        !isValidDismissedPatterns
+        !isValidDismissedPatterns ||
+        !isValidFrogOutfit
       ) {
         return {
           success: false,

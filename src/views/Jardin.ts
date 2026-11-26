@@ -34,6 +34,14 @@ import {
   GARDEN_GRID_ROWS,
 } from '../placement'
 import { playChime } from '../audio'
+import {
+  WARDROBE_ITEMS,
+  WARDROBE_SLOTS_ORDER,
+  toggleWardrobeItem,
+  clearWardrobeSlot,
+  getEquippedItems,
+  type WardrobeSlot,
+} from '../wardrobe'
 
 /**
  * Vista #/jardin — El escenario vivo y personal de RoRoGarden (Etapa 4).
@@ -56,6 +64,8 @@ export function renderJardin(container: HTMLElement): () => void {
   // Determinar si venimos directamente al modo acomodar vía query param
   const isAcomodarInitial = window.location.hash.includes('modo=acomodar')
   let isAcomodarMode = isAcomodarInitial
+  let isVestirMode = false
+  let activeWardrobeSlot: WardrobeSlot = 'cabeza'
 
   // Item preseleccionado si viene en la URL
   let selectedCatalogItemId: string | null = null
@@ -513,6 +523,99 @@ export function renderJardin(container: HTMLElement): () => void {
       padding: 0;
     }
 
+    .vestir-panel {
+      width: 100%;
+      background-color: var(--color-crema);
+      border: 2px solid var(--color-tinta);
+      border-radius: var(--border-radius-md);
+      padding: var(--space-xs) var(--space-sm);
+      margin-top: var(--space-xs);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      box-sizing: border-box;
+    }
+
+    .jardin-screen.jardin-pc-mode .vestir-panel {
+      max-width: 620px;
+    }
+
+    .vestir-tabs {
+      display: flex;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .vestir-tab {
+      flex: 1;
+      min-height: 40px;
+      padding: 6px 8px;
+      font-family: var(--font-ui);
+      font-size: var(--font-size-xs);
+      font-weight: 600;
+      color: var(--color-tinta);
+      background-color: var(--color-menta);
+      border: 1.5px solid var(--color-bosque);
+      border-radius: var(--border-radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: background-color var(--transition-fast), color var(--transition-fast);
+    }
+
+    .vestir-tab.active {
+      background-color: var(--color-bosque);
+      color: var(--color-crema);
+      border-color: var(--color-tinta);
+    }
+
+    .vestir-items-row {
+      display: flex;
+      gap: var(--space-xs);
+      overflow-x: auto;
+      padding: 4px 2px;
+    }
+
+    .vestir-item-btn {
+      min-width: 72px;
+      min-height: 70px;
+      background-color: var(--color-menta);
+      border: 2px solid var(--color-bosque);
+      border-radius: var(--border-radius-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 4px 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+      color: var(--color-tinta);
+      font-family: var(--font-ui);
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.15;
+      text-align: center;
+      transition: transform var(--transition-fast), background-color var(--transition-fast);
+    }
+
+    .vestir-item-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .vestir-item-btn.selected {
+      background-color: var(--color-salvia);
+      border: 3px solid var(--color-acento);
+    }
+
+    .vestir-item-btn:focus-visible,
+    .vestir-tab:focus-visible {
+      outline: 3px solid var(--color-acento);
+      outline-offset: 2px;
+    }
+
     .acomodar-item-thumb.selected {
       border: 3px solid var(--color-acento);
       transform: translateY(-2px);
@@ -776,6 +879,18 @@ export function renderJardin(container: HTMLElement): () => void {
   acomodarTopBtn.setAttribute('aria-label', 'Acomodar elementos')
   acomodarTopBtn.addEventListener('click', () => {
     isAcomodarMode = !isAcomodarMode
+    if (isAcomodarMode) isVestirMode = false
+    updateAcomodarUI()
+  })
+
+  const vestirTopBtn = document.createElement('button')
+  vestirTopBtn.className = 'nav-btn'
+  vestirTopBtn.appendChild(createFaIcon('shirt', { size: 12 }))
+  vestirTopBtn.appendChild(document.createTextNode(copy.jardin.vestirBtn))
+  vestirTopBtn.setAttribute('aria-label', 'Vestir al sapo')
+  vestirTopBtn.addEventListener('click', () => {
+    isVestirMode = !isVestirMode
+    if (isVestirMode) isAcomodarMode = false
     updateAcomodarUI()
   })
 
@@ -790,6 +905,7 @@ export function renderJardin(container: HTMLElement): () => void {
   nav.appendChild(backBtn)
   nav.appendChild(coleccionBtn)
   nav.appendChild(acomodarTopBtn)
+  nav.appendChild(vestirTopBtn)
 
   if (gardenState.showWeekInGarden !== false) {
     const semanaBtn = document.createElement('button')
@@ -1200,6 +1316,12 @@ export function renderJardin(container: HTMLElement): () => void {
     const frogX = padX - 4
     const frogY = padY - 44 + frogHopOffset
     drawSprite(ctx, instFrog, frogX, frogY, 2)
+
+    // 7. Vestuario equipado sobre el sapo (cuerpo -> ojos -> cabeza)
+    const equippedItems = getEquippedItems(gardenState.frogOutfit)
+    for (const wItem of equippedItems) {
+      drawSprite(ctx, createSpriteInstance(wItem.sprite), frogX, frogY, 2)
+    }
   }
 
   const loop = (timestamp: number) => {
@@ -1390,20 +1512,127 @@ export function renderJardin(container: HTMLElement): () => void {
     acomodarPanel.appendChild(doneBtn)
   }
 
+  const vestirPanel = document.createElement('div')
+  vestirPanel.className = 'vestir-panel'
+  vestirPanel.style.display = 'none'
+
+  const updateVestirPanel = () => {
+    vestirPanel.innerHTML = ''
+    const hint = document.createElement('span')
+    hint.style.cssText = 'font-family: var(--font-pixel); font-size: 0.5625rem; color: var(--color-bosque); line-height: 1.4;'
+    hint.textContent = copy.jardin.wardrobeHint
+    vestirPanel.appendChild(hint)
+
+    const tabsRow = document.createElement('div')
+    tabsRow.className = 'vestir-tabs'
+    for (const { slot, label } of WARDROBE_SLOTS_ORDER) {
+      const tabBtn = document.createElement('button')
+      tabBtn.type = 'button'
+      tabBtn.className = `vestir-tab ${activeWardrobeSlot === slot ? 'active' : ''}`
+      const hasEquipped = Boolean(gardenState.frogOutfit?.[slot])
+      tabBtn.textContent = hasEquipped ? `${label} ✓` : label
+      tabBtn.addEventListener('click', () => {
+        activeWardrobeSlot = slot
+        updateVestirPanel()
+      })
+      tabsRow.appendChild(tabBtn)
+    }
+    vestirPanel.appendChild(tabsRow)
+
+    const itemsRow = document.createElement('div')
+    itemsRow.className = 'vestir-items-row'
+
+    const equippedInSlot = gardenState.frogOutfit?.[activeWardrobeSlot] ?? null
+
+    // Opción para quitar prenda de la ranura activa
+    const clearBtn = document.createElement('button')
+    clearBtn.type = 'button'
+    clearBtn.className = `vestir-item-btn ${!equippedInSlot ? 'selected' : ''}`
+    clearBtn.title = 'Quitar prenda de esta categoría'
+    const clearIcon = document.createElement('span')
+    clearIcon.style.cssText = 'font-size: 16px; line-height: 32px;'
+    clearIcon.textContent = '✕'
+    clearIcon.setAttribute('aria-hidden', 'true')
+    const clearLabel = document.createElement('span')
+    clearLabel.textContent = copy.jardin.wardrobeEmptySlot
+    clearBtn.appendChild(clearIcon)
+    clearBtn.appendChild(clearLabel)
+    clearBtn.addEventListener('click', () => {
+      gardenState = {
+        ...gardenState,
+        frogOutfit: clearWardrobeSlot(gardenState.frogOutfit, activeWardrobeSlot),
+      }
+      saveGardenState(gardenState)
+      updateVestirPanel()
+      renderScene(performance.now())
+    })
+    itemsRow.appendChild(clearBtn)
+
+    // Prendas disponibles en la ranura activa (vista previa sobre el sapo)
+    const slotItems = WARDROBE_ITEMS.filter((item) => item.slot === activeWardrobeSlot)
+    for (const item of slotItems) {
+      const btn = document.createElement('button')
+      btn.type = 'button'
+      const isSelected = equippedInSlot === item.id
+      btn.className = `vestir-item-btn ${isSelected ? 'selected' : ''}`
+      btn.title = item.description
+
+      const { canvas: cThumb, ctx: ctxThumb } = createPixelCanvas(32, 32)
+      cThumb.style.width = '32px'
+      cThumb.style.height = '32px'
+      drawSprite(ctxThumb, createSpriteInstance(frogSpriteDef), 0, 0, 1)
+      drawSprite(ctxThumb, createSpriteInstance(item.sprite), 0, 0, 1)
+      btn.appendChild(cThumb)
+
+      const labelEl = document.createElement('span')
+      labelEl.textContent = item.name
+      btn.appendChild(labelEl)
+
+      btn.addEventListener('click', () => {
+        gardenState = {
+          ...gardenState,
+          frogOutfit: toggleWardrobeItem(gardenState.frogOutfit, item.id),
+        }
+        saveGardenState(gardenState)
+        updateVestirPanel()
+        renderScene(performance.now())
+      })
+      itemsRow.appendChild(btn)
+    }
+    vestirPanel.appendChild(itemsRow)
+
+    const doneBtn = document.createElement('button')
+    doneBtn.type = 'button'
+    doneBtn.className = 'action-btn'
+    doneBtn.style.cssText = 'padding: var(--space-xs); min-height: 40px; font-size: var(--font-size-sm);'
+    doneBtn.textContent = copy.jardin.wardrobeDoneBtn
+    doneBtn.addEventListener('click', () => {
+      isVestirMode = false
+      updateAcomodarUI()
+    })
+    vestirPanel.appendChild(doneBtn)
+  }
+
   const updateAcomodarUI = () => {
     gridOverlay.style.display = isAcomodarMode ? 'grid' : 'none'
     acomodarPanel.style.display = isAcomodarMode ? 'flex' : 'none'
-    actions.style.display = isAcomodarMode ? 'none' : 'flex'
+    vestirPanel.style.display = isVestirMode ? 'flex' : 'none'
+    actions.style.display = isAcomodarMode || isVestirMode ? 'none' : ''
     acomodarTopBtn.classList.toggle('active', isAcomodarMode)
+    vestirTopBtn.classList.toggle('active', isVestirMode)
     if (isAcomodarMode) {
       updateGridOverlay()
       updateAcomodarPanel()
+    }
+    if (isVestirMode) {
+      updateVestirPanel()
     }
   }
 
   canvasContainer.appendChild(gridOverlay)
   stageWrapper.appendChild(canvasContainer)
   stageWrapper.appendChild(acomodarPanel)
+  stageWrapper.appendChild(vestirPanel)
 
   // ── 4. Botones de Acción de Bienestar ──
   const actions = document.createElement('div')
@@ -1565,7 +1794,7 @@ export function renderJardin(container: HTMLElement): () => void {
   // Pista de teclado para PC
   const pcHint = document.createElement('p')
   pcHint.className = 'pc-keyboard-hint'
-  pcHint.textContent = '💡 En PC: Espacio para interactuar con tu sapo · Tecla A para acomodar · Esc para salir'
+  pcHint.textContent = '💡 En PC: Espacio para interactuar con tu sapo · Tecla A para acomodar · Tecla V para vestir · Esc para salir'
 
   // Ensamblar pantalla
   section.appendChild(nav)
@@ -1594,6 +1823,11 @@ export function renderJardin(container: HTMLElement): () => void {
       }
     } else if (e.key === 'a' || e.key === 'A') {
       isAcomodarMode = !isAcomodarMode
+      if (isAcomodarMode) isVestirMode = false
+      updateAcomodarUI()
+    } else if (e.key === 'v' || e.key === 'V') {
+      isVestirMode = !isVestirMode
+      if (isVestirMode) isAcomodarMode = false
       updateAcomodarUI()
     } else if (e.key === 'Escape') {
       if (speechEl) {
@@ -1601,8 +1835,9 @@ export function renderJardin(container: HTMLElement): () => void {
         speechEl.remove()
         speechEl = null
       }
-      if (isAcomodarMode) {
+      if (isAcomodarMode || isVestirMode) {
         isAcomodarMode = false
+        isVestirMode = false
         updateAcomodarUI()
       }
     }

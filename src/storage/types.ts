@@ -62,6 +62,13 @@ export interface StorageResult<T> {
 
 export type Hemisphere = 'sur' | 'norte'
 
+export interface FrogOutfit {
+  cabeza?: string | null
+  ojos?: string | null
+  cuerpo?: string | null
+  patitas?: string | null
+}
+
 export interface PlacedDecorationRef {
   /** ID de instancia único */
   id: string
@@ -90,6 +97,8 @@ export interface GardenState {
   hemisphere: Hemisphere
   /** Si la usuaria ya respondió la pregunta del nombre (evita volver a preguntar) */
   frogNameAnswered: boolean
+  /** Vestuario actual equipado en el sapo (cabeza, ojos, cuerpo) */
+  frogOutfit?: FrogOutfit
 
   // ── Etapa 5 ──
   /** Mostrar u ocultar el botón 'Mi semana' en el jardín */
