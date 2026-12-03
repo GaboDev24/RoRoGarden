@@ -50,14 +50,14 @@ export const outfitJardineraGirasol: SpriteDefinition = {
     '................................', // 17
     '.........TPP........PPT.........', // 18 tirantes sobre los hombros
     '.........TPPT......TPPT.........', // 19 tirantes bajando al pecho
-    '........TPCTTTTTTTTCTPT.........', // 20 borde superior del peto con botones C
-    '.......TTPPPCHHHHCHPPPTT........', // 21 curva del torso + pétalos arriba girasol
-    '.......TPPPCHHTTTTHHCPPT........', // 22 centro girasol (T) + pétalos
-    '.......TPPPPCHTTTTHPPPPT........', // 23 centro girasol
-    '.......TPPPPNCHHHCNPPPPT........', // 24 cintura + pétalos abajo
-    '......TTPPPPPPPBPPPPPPPTT.......', // 25 se ensancha siguiendo la cadera
-    '.....TTPPPPPPPPBPPPPPPPPTT......', // 26 curva baja de la cadera
-    '.....TNNNNNNTTTTTTTNNNNNNT......', // 27 botamangas adaptadas a las piernitas
+    '........TPCTTTTTTTTTTCPT........', // 20 borde superior del peto con botones C
+    '.......TPPPPPCHHHHCPPPPPT.......', // 21 torso gordito + pétalos arriba girasol
+    '.......TPPPPCHTTTTHCPPPPT.......', // 22 centro girasol (T) + pétalos
+    '.......TPPPPPCHTTHCPPPPPT.......', // 23 centro girasol
+    '.......TPPPPPPCHHCPPPPPPT.......', // 24 cintura gordita + pétalos abajo
+    '......TPPPPPPPPBBPPPPPPPPT......', // 25 cadera ancha siguiendo al sapo
+    '......TTPPPPPPPBBPPPPPPPTT......', // 26 curva baja de la cadera
+    '......TNNNNNNTTTTTTNNNNNNT......', // 27 botamangas adaptadas a las piernitas
     '................................', // 28
     '................................', // 29
     '................................', // 30
@@ -132,16 +132,16 @@ export const outfitDelantalJardin: SpriteDefinition = {
     '................................', // 15
     '................................', // 16
     '................................', // 17
-    '........TAA..........AAT........', // 18 tirantes claros
-    '........TANT........TNAT........', // 19
-    '.......TTNNTTTTTTTTTTNNTT.......', // 20 escote del delantal
-    '.......TAAAAAAAAAAAAAAAAAT......', // 21 pechera
-    '......TTAAAATTTTTTTTAAAATT......', // 22 bolsillo central
-    '......TAAAAAT.CHHC.TAAAAAT......', // 23 florcita en bolsillo
-    '......TAAAAAT.TTTT.TAAAAAT......', // 24
-    '.....TTNNNNNNTTTTTTNNNNNNTT.....', // 25 falda del delantal siguiendo cadera
-    '.....TNNNNNNNNNNNNNNNNNNNNT.....', // 26
-    '......TTTTTTTTTTTTTTTTTTTT......', // 27 ruedo
+    '..........TAA......AAT..........', // 18 tirantes claros
+    '..........TANT....TNAT..........', // 19
+    '.........TTNNTTTTTTNNTT.........', // 20 escote del delantal
+    '.........TAAAAAAAAAAAAT.........', // 21 pechera al cuerpo
+    '.........TAAATTTTTTAAAT.........', // 22 bolsillo central
+    '.........TAAAT.CH.TAAAT.........', // 23 florcita en bolsillo
+    '.........TAAAT.TT.TAAAT.........', // 24
+    '........TTNNNNTTTTNNNNTT........', // 25 falda del delantal apenas sobresaliendo
+    '.......TTNNNNNNNNNNNNNNTT.......', // 26
+    '........TTTTTTTTTTTTTTTT........', // 27 ruedo
     '................................', // 28
     '................................', // 29
     '................................', // 30
