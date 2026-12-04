@@ -28,6 +28,10 @@ export const palette = {
   crema: '#F6EFC9',
   /** Sombrero hongo — uso MUY moderado */
   acento: '#E8A987',
+  /** Rojo suave para hongo amanita y detalles */
+  rojoHongo: '#D85A5A',
+  /** Amarillo cálido para girasol y patito */
+  sol: '#F2C94C',
   /** Transparente (clave en grilla de sprite) */
   transparent: 'transparent',
 } as const
@@ -54,5 +58,7 @@ export const SPRITE_CHAR_MAP: Record<string, PaletteKey> = {
   'B': 'bosque',
   'C': 'crema',
   'H': 'acento',
+  'R': 'rojoHongo',
+  'Y': 'sol',
 } as const
 

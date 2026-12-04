@@ -20,18 +20,22 @@ describe('whatsNew', () => {
   it('getUnseen devuelve la primera novedad si no fue vista', () => {
     const entry = getUnseen()
     expect(entry).not.toBeNull()
-    expect(entry?.id).toBe('wardrobe-v1')
+    expect(entry?.id).toBe(WHATS_NEW_ENTRIES[0].id)
   })
 
-  it('getUnseen devuelve null después de markSeen', () => {
-    markSeen('wardrobe-v1')
+  it('getUnseen devuelve null después de marcar todas como vistas', () => {
+    for (const entry of WHATS_NEW_ENTRIES) {
+      markSeen(entry.id)
+    }
     const entry = getUnseen()
     expect(entry).toBeNull()
   })
 
   it('markSeen es idempotente: llamarla dos veces no rompe nada', () => {
-    markSeen('wardrobe-v1')
-    markSeen('wardrobe-v1')
+    for (const entry of WHATS_NEW_ENTRIES) {
+      markSeen(entry.id)
+      markSeen(entry.id)
+    }
     expect(getUnseen()).toBeNull()
   })
 

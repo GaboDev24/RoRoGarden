@@ -175,33 +175,36 @@ export function renderJardin(container: HTMLElement): () => void {
 
     .nav-btn {
       font-family: var(--font-ui);
-      font-size: 11px;
+      font-size: 9.5px;
       font-weight: 600;
       color: var(--color-tinta);
       background-color: var(--color-menta);
       border: 1.5px solid var(--color-bosque);
       border-radius: var(--border-radius-sm);
-      padding: 6px 4px;
+      padding: 4px 2px;
       min-height: 40px;
       cursor: pointer;
-      line-height: 1.2;
+      line-height: 1.15;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       text-align: center;
       box-sizing: border-box;
       transition: transform var(--transition-fast), opacity var(--transition-fast);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 2px;
       flex: 1 1 0;
       min-width: 0;
     }
 
     .nav-btn.nav-btn-icon {
-      flex: 0 0 40px;
+      flex: 1 1 0;
       min-width: 40px;
-      max-width: 40px;
-      padding: 0;
+      max-width: 52px;
+      min-height: 44px;
+      padding: 6px;
     }
 
     .nav-btn:hover {
@@ -358,7 +361,7 @@ export function renderJardin(container: HTMLElement): () => void {
 
     .jardin-screen.jardin-pc-mode .action-btn {
       padding: var(--space-xs) var(--space-xs);
-      font-size: var(--font-size-sm);
+      font-size: 13px;
     }
 
     .jardin-screen.jardin-pc-mode .frog-speech-bubble {
@@ -422,9 +425,11 @@ export function renderJardin(container: HTMLElement): () => void {
     .decor-grid-overlay {
       position: absolute;
       inset: 0;
+      width: 100%;
+      height: 100%;
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      grid-template-rows: repeat(6, 1fr);
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      grid-template-rows: repeat(6, minmax(0, 1fr));
       gap: 0;
       padding: 0;
       box-sizing: border-box;
@@ -441,6 +446,8 @@ export function renderJardin(container: HTMLElement): () => void {
       align-items: center;
       justify-content: center;
       padding: 0;
+      min-height: 0;
+      min-width: 0;
       box-sizing: border-box;
       position: relative;
       transition: background-color var(--transition-fast), border-color var(--transition-fast);
@@ -550,9 +557,10 @@ export function renderJardin(container: HTMLElement): () => void {
     .vestir-tab {
       flex: 1;
       min-height: 40px;
-      padding: 6px 8px;
+      min-width: 0;
+      padding: 4px 4px;
       font-family: var(--font-ui);
-      font-size: var(--font-size-xs);
+      font-size: 11px;
       font-weight: 600;
       color: var(--color-tinta);
       background-color: var(--color-menta);
@@ -562,7 +570,8 @@ export function renderJardin(container: HTMLElement): () => void {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 3px;
+      overflow: hidden;
       transition: background-color var(--transition-fast), color var(--transition-fast);
     }
 
@@ -632,13 +641,13 @@ export function renderJardin(container: HTMLElement): () => void {
 
     .action-btn {
       font-family: var(--font-ui);
-      font-size: var(--font-size-sm);
+      font-size: 12px;
       font-weight: 600;
       color: var(--color-crema);
       background-color: var(--color-bosque);
       border: 2px solid var(--color-tinta);
       border-radius: var(--border-radius-md);
-      padding: var(--space-xs) var(--space-xs);
+      padding: var(--space-xs) 6px;
       min-height: var(--touch-target-min);
       cursor: pointer;
       display: flex;
@@ -905,26 +914,27 @@ export function renderJardin(container: HTMLElement): () => void {
   nav.setAttribute('aria-label', 'Navegación del jardín')
 
   const backBtn = document.createElement('button')
-  backBtn.className = 'nav-btn'
-  backBtn.textContent = copy.app.back
+  backBtn.className = 'nav-btn nav-btn-icon'
+  backBtn.appendChild(createFaIcon('arrowLeft', { size: 15 }))
+  backBtn.title = 'Volver al inicio'
   backBtn.setAttribute('aria-label', 'Volver al inicio')
   backBtn.addEventListener('click', () => {
     window.location.hash = '#/'
   })
 
   const coleccionBtn = document.createElement('button')
-  coleccionBtn.className = 'nav-btn'
-  coleccionBtn.appendChild(createFaIcon('heart', { size: 12 }))
-  coleccionBtn.appendChild(document.createTextNode(copy.jardin.coleccionBtn))
+  coleccionBtn.className = 'nav-btn nav-btn-icon'
+  coleccionBtn.appendChild(createFaIcon('heart', { size: 15 }))
+  coleccionBtn.title = copy.jardin.coleccionBtn
   coleccionBtn.setAttribute('aria-label', 'Ver mi colección')
   coleccionBtn.addEventListener('click', () => {
     window.location.hash = '#/micoleccion'
   })
 
   const acomodarTopBtn = document.createElement('button')
-  acomodarTopBtn.className = `nav-btn ${isAcomodarMode ? 'active' : ''}`
-  acomodarTopBtn.appendChild(createFaIcon('rotate', { size: 12 }))
-  acomodarTopBtn.appendChild(document.createTextNode(copy.jardin.decorarBtn))
+  acomodarTopBtn.className = `nav-btn nav-btn-icon ${isAcomodarMode ? 'active' : ''}`
+  acomodarTopBtn.appendChild(createFaIcon('rotate', { size: 15 }))
+  acomodarTopBtn.title = copy.jardin.decorarBtn
   acomodarTopBtn.setAttribute('aria-label', 'Acomodar elementos')
   acomodarTopBtn.addEventListener('click', () => {
     isAcomodarMode = !isAcomodarMode
@@ -933,9 +943,9 @@ export function renderJardin(container: HTMLElement): () => void {
   })
 
   const vestirTopBtn = document.createElement('button')
-  vestirTopBtn.className = 'nav-btn'
-  vestirTopBtn.appendChild(createFaIcon('shirt', { size: 12 }))
-  vestirTopBtn.appendChild(document.createTextNode(copy.jardin.vestirBtn))
+  vestirTopBtn.className = 'nav-btn nav-btn-icon'
+  vestirTopBtn.appendChild(createFaIcon('shirt', { size: 15 }))
+  vestirTopBtn.title = copy.jardin.vestirBtn
   vestirTopBtn.setAttribute('aria-label', 'Vestir al sapo')
   vestirTopBtn.addEventListener('click', () => {
     isVestirMode = !isVestirMode
@@ -945,7 +955,8 @@ export function renderJardin(container: HTMLElement): () => void {
 
   const settingsBtn = document.createElement('button')
   settingsBtn.className = 'nav-btn nav-btn-icon'
-  settingsBtn.appendChild(createFaIcon('gear', { size: 14 }))
+  settingsBtn.appendChild(createFaIcon('gear', { size: 15 }))
+  settingsBtn.title = copy.jardin.ajustesBtn
   settingsBtn.setAttribute('aria-label', 'Ajustes')
   settingsBtn.addEventListener('click', () => {
     window.location.hash = '#/ajustes'
@@ -958,9 +969,9 @@ export function renderJardin(container: HTMLElement): () => void {
 
   if (gardenState.showWeekInGarden !== false) {
     const semanaBtn = document.createElement('button')
-    semanaBtn.className = 'nav-btn'
-    semanaBtn.appendChild(createFaIcon('bookOpen', { size: 12 }))
-    semanaBtn.appendChild(document.createTextNode(copy.jardin.semanaBtn))
+    semanaBtn.className = 'nav-btn nav-btn-icon'
+    semanaBtn.appendChild(createFaIcon('bookOpen', { size: 15 }))
+    semanaBtn.title = copy.jardin.semanaBtn
     semanaBtn.setAttribute('aria-label', 'Ver resumen de mi semana')
     semanaBtn.addEventListener('click', () => {
       window.location.hash = '#/semana'
@@ -968,28 +979,30 @@ export function renderJardin(container: HTMLElement): () => void {
     nav.appendChild(semanaBtn)
   }
 
-  // Botón para alternar vista amplia de PC vs compacta
-  const pcToggleBtn = document.createElement('button')
-  pcToggleBtn.className = 'nav-btn nav-btn-icon'
-  const updatePcToggleBtn = () => {
-    pcToggleBtn.innerHTML = ''
-    pcToggleBtn.appendChild(createFaIcon(isPcView ? 'mobile' : 'desktop', { size: 14 }))
-    const tip = isPcView ? 'Cambiar a vista compacta de celular' : 'Cambiar a vista amplia de PC'
-    pcToggleBtn.title = tip
-    pcToggleBtn.setAttribute('aria-label', tip)
-  }
-  updatePcToggleBtn()
-  pcToggleBtn.addEventListener('click', () => {
-    isPcView = !isPcView
-    try {
-      localStorage.setItem(PC_VIEW_STORAGE_KEY, isPcView ? 'true' : 'false')
-    } catch {
-      // Ignorado
+  // Botón para alternar vista amplia de PC vs compacta (solo en desarrollo)
+  if (import.meta.env.DEV) {
+    const pcToggleBtn = document.createElement('button')
+    pcToggleBtn.className = 'nav-btn nav-btn-icon'
+    const updatePcToggleBtn = () => {
+      pcToggleBtn.innerHTML = ''
+      pcToggleBtn.appendChild(createFaIcon(isPcView ? 'mobile' : 'desktop', { size: 14 }))
+      const tip = isPcView ? 'Cambiar a vista compacta de celular' : 'Cambiar a vista amplia de PC'
+      pcToggleBtn.title = tip
+      pcToggleBtn.setAttribute('aria-label', tip)
     }
-    applyPcView()
     updatePcToggleBtn()
-  })
-  nav.appendChild(pcToggleBtn)
+    pcToggleBtn.addEventListener('click', () => {
+      isPcView = !isPcView
+      try {
+        localStorage.setItem(PC_VIEW_STORAGE_KEY, isPcView ? 'true' : 'false')
+      } catch {
+        // Ignorado
+      }
+      applyPcView()
+      updatePcToggleBtn()
+    })
+    nav.appendChild(pcToggleBtn)
+  }
 
   nav.appendChild(settingsBtn)
 
@@ -1104,8 +1117,8 @@ export function renderJardin(container: HTMLElement): () => void {
     const canvasClickX = clickX * scaleX
     const canvasClickY = clickY * scaleY
 
-    const frogCenterX = 136
-    const frogCenterY = 124
+    const frogCenterX = 140
+    const frogCenterY = 145
     if (Math.hypot(canvasClickX - frogCenterX, canvasClickY - frogCenterY) < 55) {
       triggerFrogTap()
     }
@@ -1122,8 +1135,8 @@ export function renderJardin(container: HTMLElement): () => void {
     const canvasClickX = clickX * scaleX
     const canvasClickY = clickY * scaleY
 
-    const frogCenterX = 136
-    const frogCenterY = 124
+    const frogCenterX = 140
+    const frogCenterY = 145
     if (Math.hypot(canvasClickX - frogCenterX, canvasClickY - frogCenterY) < 55) {
       canvasContainer.style.cursor = 'pointer'
       canvasContainer.title = gardenState.frogName
@@ -1354,8 +1367,8 @@ export function renderJardin(container: HTMLElement): () => void {
       }
     }
 
-    // 6. Nenúfar y Sapo Protagonista (en el centro: x=2, y=4)
-    const padX = Math.round(2 * CELL_W + (CELL_W - 56) / 2)
+    // 6. Nenúfar y Sapo Protagonista (en el centro: x=3, y=4)
+    const padX = Math.round(3 * CELL_W + (CELL_W - 56) / 2)
     const padY = Math.round(4 * CELL_H + (CELL_H - 24) / 2)
     drawSprite(ctx, instPad, padX, padY, 2)
 
@@ -1423,8 +1436,8 @@ export function renderJardin(container: HTMLElement): () => void {
         const terrain = getCellTerrain(c, r)
         cellBtn.title = `Fila ${r + 1}, Columna ${c + 1} (${terrain})`
 
-        // Celda central reservada para el sapo y nenúfar (col=2, fila=4 en grilla 5×6)
-        if (c === 2 && r === 4) {
+        // Celda central reservada para el sapo y nenúfar (col=3, fila=4 en grilla 7×6)
+        if (c === 3 && r === 4) {
           cellBtn.classList.add('center-frog')
           cellBtn.disabled = true
           cellBtn.title = 'Lugar del sapo'

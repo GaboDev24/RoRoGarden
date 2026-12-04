@@ -9,7 +9,7 @@
 
 import type { CatalogItem, TerrainType } from './catalog'
 
-export const GARDEN_GRID_COLS = 5
+export const GARDEN_GRID_COLS = 7
 export const GARDEN_GRID_ROWS = 6
 
 export interface PlacedDecoration {
@@ -17,9 +17,9 @@ export interface PlacedDecoration {
   id: string
   /** ID del catálogo que referencia */
   catalogId: string
-  /** Columna (0 a 4) */
+  /** Columna (0 a 6) */
   x: number
-  /** Fila (0 a 4) */
+  /** Fila (0 a 5) */
   y: number
 }
 
