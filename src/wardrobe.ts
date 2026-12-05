@@ -12,6 +12,12 @@ import {
   outfitSombreroSol,
   outfitBotasLluvia,
   outfitPantuflas,
+  outfitHongoRojoCabeza,
+  outfitVinchaGirasol,
+  outfitRemeraHongo,
+  outfitPilotoLluvia,
+  outfitLentesCorazon,
+  outfitMediasRayas,
 } from './sprites/wardrobe'
 import type { FrogOutfit } from './storage/types'
 
@@ -62,6 +68,20 @@ export const WARDROBE_ITEMS: WardrobeItem[] = [
     description: 'Sombrerito de ala ancha con cinta cálida.',
     sprite: outfitSombreroSol,
   },
+  {
+    id: 'hongo-rojo-cabeza',
+    name: 'Hongo rojo',
+    slot: 'cabeza',
+    description: 'Sombrerito de hongo rojo con manchas blancas.',
+    sprite: outfitHongoRojoCabeza,
+  },
+  {
+    id: 'vincha-girasol',
+    name: 'Vincha de girasol',
+    slot: 'cabeza',
+    description: 'Vincha verde con un girasol alegre al costado.',
+    sprite: outfitVinchaGirasol,
+  },
 
   // Ojos
   {
@@ -84,6 +104,13 @@ export const WARDROBE_ITEMS: WardrobeItem[] = [
     slot: 'ojos',
     description: 'Gafas oscuras con brillito para los días de sol.',
     sprite: outfitLentesSol,
+  },
+  {
+    id: 'lentes-corazon',
+    name: 'Lentes corazón',
+    slot: 'ojos',
+    description: 'Anteojos rojos en forma de corazón.',
+    sprite: outfitLentesCorazon,
   },
 
   // Cuerpo
@@ -108,6 +135,20 @@ export const WARDROBE_ITEMS: WardrobeItem[] = [
     description: 'Delantal celeste con bolsillito y flor.',
     sprite: outfitDelantalJardin,
   },
+  {
+    id: 'remera-hongo',
+    name: 'Remera de hongo',
+    slot: 'cuerpo',
+    description: 'Remera clara con un honguito rojo estampado.',
+    sprite: outfitRemeraHongo,
+  },
+  {
+    id: 'piloto-lluvia',
+    name: 'Piloto de lluvia',
+    slot: 'cuerpo',
+    description: 'Impermeable amarillo para los días nublados.',
+    sprite: outfitPilotoLluvia,
+  },
 
   // Patitas
   {
@@ -123,6 +164,13 @@ export const WARDROBE_ITEMS: WardrobeItem[] = [
     slot: 'patitas',
     description: 'Pantuflas suaves y calentitas para descansar.',
     sprite: outfitPantuflas,
+  },
+  {
+    id: 'medias-rayas',
+    name: 'Medias a rayas',
+    slot: 'patitas',
+    description: 'Medias rayadas rojas y crema bien abrigadas.',
+    sprite: outfitMediasRayas,
   },
 ]
 

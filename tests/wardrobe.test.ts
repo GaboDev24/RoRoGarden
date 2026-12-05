@@ -49,6 +49,12 @@ describe('Vestuario del sapo (wardrobe)', () => {
     expect(ids).toContain('sombrero-sol')
     expect(ids).toContain('delantal-jardin')
     expect(ids).toContain('peinado-cubata')
+    expect(ids).toContain('hongo-rojo-cabeza')
+    expect(ids).toContain('remera-hongo')
+    expect(ids).toContain('vincha-girasol')
+    expect(ids).toContain('piloto-lluvia')
+    expect(ids).toContain('lentes-corazon')
+    expect(ids).toContain('medias-rayas')
 
     // Verificar que los lentes redondos tienen interior transparente (.) para dejar ver los ojos
     const lentes = WARDROBE_ITEMS.find((i) => i.id === 'lentes-redondos')!

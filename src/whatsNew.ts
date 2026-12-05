@@ -33,6 +33,17 @@ export interface WhatsNewEntry {
  */
 export const WHATS_NEW_ENTRIES: WhatsNewEntry[] = [
   {
+    id: 'wardrobe-v2',
+    emoji: '🍄',
+    title: 'Más ropita para tu sapito',
+    description:
+      'Sumamos sombrero de hongo rojo, remera de honguito, vincha de girasol, ' +
+      'piloto de lluvia, lentes corazón y medias a rayas.',
+    dismissLabel: '¡Qué lindo!',
+    actionLabel: 'Ir a vestirlo',
+    actionRoute: '#/jardin',
+  },
+  {
     id: 'jardin-novedades-v2',
     emoji: '🌻',
     title: 'Más espacio y cosas lindas',
