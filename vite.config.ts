@@ -6,8 +6,8 @@ export default defineConfig({
   base: process.env.VITE_BASE || './',
   plugins: [
     VitePWA({
-      // Modo prompt: avisar al usuario en lugar de actualizar automáticamente
-      registerType: 'prompt',
+      // Modo autoUpdate: actualiza automáticamente los dispositivos instalados
+      registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'RoRoGarden',
@@ -74,9 +74,8 @@ export default defineConfig({
         runtimeCaching: [],
         // Limpiar caches viejos
         cleanupOutdatedCaches: true,
-        // skipWaiting: el nuevo SW espera a que el usuario confirme (prompt mode)
-        // Se activa vía postMessage({ type: 'SKIP_WAITING' }) desde la UI
-        skipWaiting: false,
+        // Activar el nuevo SW automáticamente en dispositivos instalados
+        skipWaiting: true,
         clientsClaim: true,
       },
       devOptions: {

@@ -178,25 +178,33 @@ function navigate(): void {
   moveFocusToMain()
 }
 
-// También mostrar aviso suave de actualización del service worker
-// (el SW registrado por vite-plugin-pwa dispara este evento)
+// Actualización automática del service worker para dispositivos instalados
 if ('serviceWorker' in navigator) {
-  // 1) Escuchar cuando el nuevo SW toma el control → notificar a la UI
+  const hadController = !!navigator.serviceWorker.controller
+  let isReloading = false
+
+  // 1) Cuando un nuevo SW reemplaza al anterior, recargar para aplicar la versión nueva
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    // El SW tomó el control → hay actualización disponible
-    // No recargar automáticamente; mostrar tarjeta suave en el jardín
-    // (Ver Jardin.ts que escucha el evento 'swUpdated')
-    document.dispatchEvent(new CustomEvent('swUpdated'))
+    if (hadController && !isReloading) {
+      isReloading = true
+      window.location.reload()
+    } else {
+      document.dispatchEvent(new CustomEvent('swUpdated'))
+    }
   })
 
-  // 2) Cuando vuelve la pestaña al foco, verificar si hay un SW nuevo esperando
-  //    Esto soluciona el problema en mobile PWA donde el navegador no hace
-  //    registro.update() automáticamente mientras la app está en background.
+  // 2) Al abrir la app y al volver desde segundo plano, buscar actualizaciones
+  const checkForSwUpdate = () => {
+    navigator.serviceWorker.ready.then((registration) => {
+      registration.update().catch(() => { /* sin red, ignorar silenciosamente */ })
+    }).catch(() => { /* SW no disponible, ignorar */ })
+  }
+
+  checkForSwUpdate()
+
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
-      navigator.serviceWorker.ready.then((registration) => {
-        registration.update().catch(() => { /* sin red, ignorar silenciosamente */ })
-      }).catch(() => { /* SW no disponible, ignorar */ })
+      checkForSwUpdate()
     }
   })
 

@@ -151,7 +151,7 @@ export const outfitVinchaGirasol: SpriteDefinition = {
 
 // ─────────────────────────────────────────────────────────────
 // CUERPO: REMERA DE HONGO (32x32)
-// Remera crema suave (C/M) adaptada al cuerpo con honguito rojo (R) en el pecho.
+// Remera sin mangas crema (C) más amplia para calzar perfecta con el sapo.
 // ─────────────────────────────────────────────────────────────
 export const outfitRemeraHongo: SpriteDefinition = {
   id: 'outfit-remera-hongo',
@@ -174,16 +174,16 @@ export const outfitRemeraHongo: SpriteDefinition = {
     '................................', // 15
     '................................', // 16
     '................................', // 17
-    '........TTTT........TTTT........', // 18 hombros / escote
-    '.......TCCCCTTTTTTTTCCCCT.......', // 19 cuello redondo
-    '......TCCCCCMMMMMMMMCCCCCT......', // 20 manguitas + pecho
-    '......TCCCTCCCCCCCCCCCTCTT......', // 21
-    '.......TTTCCCTTTTTTCCCTTT.......', // 22 borde mangas + tope hongo
-    '........TCCCCTRCRRTCCCCT........', // 23 sombrero hongo rojo con lunares
-    '........TCCCTRRRRRRTCCCT........', // 24
-    '........TCCCCTTTTTTCCCCT........', // 25
-    '........TCCCCCCHHCCCCCCT........', // 26 tallo del hongo
-    '.........TTTTTTTTTTTTTT.........', // 27 ruedo de la remera
+    '........TTTT........TTTT........', // 18 breteles / hombros sin mangas
+    '.......TCCCCTTTTTTTTCCCCT.......', // 19 escote redondo amplio
+    '......TCCCCCCCCCCCCCCCCCCT......', // 20 pecho amplio sin mangas
+    '.....TCCCCCCCTTTTTTCCCCCCCT.....', // 21 tope del hongo en el pecho
+    '.....TCCCCCCTRCRRCRTCCCCCCT.....', // 22 sombrero hongo rojo con lunares
+    '.....TCCCCCCTRRRRRRTCCCCCCT.....', // 23
+    '......TCCCCCCTTTTTTCCCCCCT......', // 24 cintura
+    '......TCCCCCCTCHHCTCCCCCCT......', // 25 tallo del hongo
+    '.....TCCCCCCCTTTTTTCCCCCCCT.....', // 26 borde inferior amplio
+    '......TTTTTTTTTTTTTTTTTTTT......', // 27 ruedo de la remera
     '................................', // 28
     '................................', // 29
     '................................', // 30

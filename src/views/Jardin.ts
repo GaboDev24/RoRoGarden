@@ -163,6 +163,29 @@ export function renderJardin(container: HTMLElement): () => void {
       position: relative;
     }
 
+    @media (max-width: 600px) {
+      .jardin-screen {
+        height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+        max-height: 100dvh;
+        overflow: hidden;
+        padding: var(--space-xs) var(--space-sm) var(--space-sm);
+      }
+
+      .jardin-screen .stage-wrapper {
+        flex: 1 1 auto;
+        min-height: 0;
+        justify-content: center;
+        margin: 4px 0;
+      }
+
+      .jardin-screen .canvas-container {
+        width: min(100%, 320px);
+        height: auto;
+        max-height: 100%;
+        aspect-ratio: 140 / 110;
+      }
+    }
+
     .jardin-nav {
       width: 100%;
       display: flex;
