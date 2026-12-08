@@ -179,10 +179,10 @@ export function renderJardin(container: HTMLElement): () => void {
       }
 
       .jardin-screen .canvas-container {
-        width: min(100%, 320px);
+        width: min(100%, 344px);
         height: auto;
         max-height: 100%;
-        aspect-ratio: 140 / 110;
+        aspect-ratio: 160 / 135;
       }
     }
 
@@ -285,7 +285,7 @@ export function renderJardin(container: HTMLElement): () => void {
     .stage-wrapper {
       position: relative;
       width: 100%;
-      max-width: 320px;
+      max-width: 344px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -294,8 +294,8 @@ export function renderJardin(container: HTMLElement): () => void {
 
     .canvas-container {
       position: relative;
-      width: 280px;
-      height: 220px;
+      width: 320px;
+      height: 270px;
       background: transparent;
       border: 3px solid var(--color-tinta);
       border-radius: var(--border-radius-lg);
@@ -347,7 +347,7 @@ export function renderJardin(container: HTMLElement): () => void {
 
     .jardin-screen.jardin-pc-mode .stage-wrapper {
       flex: 1 1 auto;
-      max-width: 620px;
+      max-width: 680px;
       width: 100%;
       min-height: 0;
       display: flex;
@@ -358,11 +358,11 @@ export function renderJardin(container: HTMLElement): () => void {
     }
 
     .jardin-screen.jardin-pc-mode .canvas-container {
-      /* Crece para llenar el espacio disponible manteniendo proporción 140:110 */
+      /* Crece para llenar el espacio disponible manteniendo proporción 160:135 */
       width: 100%;
-      max-width: 620px;
+      max-width: 680px;
       height: auto;
-      aspect-ratio: 140 / 110;
+      aspect-ratio: 160 / 135;
       max-height: calc(100% - 4px);
       border-width: 4px;
       box-shadow: 0 10px 30px rgba(43, 58, 66, 0.28);
@@ -451,8 +451,8 @@ export function renderJardin(container: HTMLElement): () => void {
       width: 100%;
       height: 100%;
       display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      grid-template-rows: repeat(6, minmax(0, 1fr));
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      grid-template-rows: repeat(7, minmax(0, 1fr));
       gap: 0;
       padding: 0;
       box-sizing: border-box;
@@ -1058,9 +1058,9 @@ export function renderJardin(container: HTMLElement): () => void {
   const canvasContainer = document.createElement('div')
   canvasContainer.className = 'canvas-container'
 
-  // Canvas lógico de 140x110 (28x22 celdas de 5px cada pixel)
-  const SCENE_W = 140
-  const SCENE_H = 110
+  // Canvas lógico de 160x135 (renderizado a 320x270 para grilla 8x7 nítida)
+  const SCENE_W = 160
+  const SCENE_H = 135
   const { canvas, ctx } = createPixelCanvas(SCENE_W * 2, SCENE_H * 2)
   canvas.className = 'stage-canvas'
   // Eliminar los estilos inline de tamaño fijo que impone createPixelCanvas
@@ -1140,8 +1140,8 @@ export function renderJardin(container: HTMLElement): () => void {
     const canvasClickX = clickX * scaleX
     const canvasClickY = clickY * scaleY
 
-    const frogCenterX = 140
-    const frogCenterY = 145
+    const frogCenterX = SCENE_W
+    const frogCenterY = 155
     if (Math.hypot(canvasClickX - frogCenterX, canvasClickY - frogCenterY) < 55) {
       triggerFrogTap()
     }
@@ -1158,8 +1158,8 @@ export function renderJardin(container: HTMLElement): () => void {
     const canvasClickX = clickX * scaleX
     const canvasClickY = clickY * scaleY
 
-    const frogCenterX = 140
-    const frogCenterY = 145
+    const frogCenterX = SCENE_W
+    const frogCenterY = 155
     if (Math.hypot(canvasClickX - frogCenterX, canvasClickY - frogCenterY) < 55) {
       canvasContainer.style.cursor = 'pointer'
       canvasContainer.title = gardenState.frogName
@@ -1205,29 +1205,32 @@ export function renderJardin(container: HTMLElement): () => void {
   const canAnimate = gardenState.gardenAnimationsEnabled && !reducedMotion
 
   const renderScene = (timestamp: number) => {
+    const W = SCENE_W * 2 // 320
+    const H = SCENE_H * 2 // 270
+
     // 1. Cielo con degradé pixel art suave
     ctx.fillStyle = world.skyColors.top
-    ctx.fillRect(0, 0, SCENE_W * 2, 38)
+    ctx.fillRect(0, 0, W, 38)
 
     // Franja de dithering entre cielo superior e inferior
     ctx.fillStyle = world.skyColors.bottom
-    ctx.fillRect(0, 38, SCENE_W * 2, 16)
-    for (let x = 0; x < SCENE_W * 2; x += 4) {
+    ctx.fillRect(0, 38, W, 18)
+    for (let x = 0; x < W; x += 4) {
       ctx.fillRect(x + (x % 8 === 0 ? 0 : 2), 36, 2, 2)
     }
 
-    // Luna y estrellas de noche, o nubes serenas de día
+    // Luna, estrellas y luciérnagas de noche, o nubes y pajaritos de día
     if (world.isNight) {
-      drawSprite(ctx, instMoon, 210, 8, 2)
-      // Estrellitas sutiles con brillo armónico
+      drawSprite(ctx, instMoon, 248, 8, 2)
       const t = timestamp * 0.003
       const stars = [
-        { x: 34, y: 12, s: 2, phase: 0 },
-        { x: 68, y: 22, s: 1, phase: 1.2 },
-        { x: 110, y: 15, s: 2, phase: 2.4 },
-        { x: 154, y: 10, s: 1, phase: 3.6 },
-        { x: 178, y: 24, s: 2, phase: 0.8 },
-        { x: 260, y: 18, s: 1, phase: 4.8 },
+        { x: 26, y: 12, s: 2, phase: 0 },
+        { x: 64, y: 22, s: 1, phase: 1.2 },
+        { x: 106, y: 14, s: 2, phase: 2.4 },
+        { x: 148, y: 9, s: 1, phase: 3.6 },
+        { x: 186, y: 24, s: 2, phase: 0.8 },
+        { x: 222, y: 16, s: 1, phase: 2.1 },
+        { x: 294, y: 18, s: 2, phase: 4.8 },
       ]
       for (const st of stars) {
         const glow = Math.sin(t + st.phase)
@@ -1238,147 +1241,196 @@ export function renderJardin(container: HTMLElement): () => void {
           ctx.fillRect(st.x + st.s, st.y, 1, 1)
         }
       }
+      // Luciérnagas suaves sobre el bosque
+      if (canAnimate) {
+        ctx.fillStyle = palette.sol
+        ctx.fillRect(48 + Math.sin(t * 0.7) * 6, 48 + Math.cos(t) * 3, 2, 2)
+        ctx.fillRect(216 + Math.cos(t * 0.6) * 7, 50 + Math.sin(t * 1.1) * 3, 2, 2)
+        ctx.fillRect(284 + Math.sin(t * 0.8 + 1) * 5, 44 + Math.cos(t * 0.9) * 3, 2, 2)
+      }
     } else {
-      // De día o atardecer: nubecitas pixeladas suaves
+      // Nubes pixeladas suaves en capas
       ctx.fillStyle = world.skyColors.bottom === palette.azulNiebla ? palette.crema : palette.menta
-      ctx.fillRect(28, 16, 20, 6)
-      ctx.fillRect(32, 12, 12, 4)
-      ctx.fillRect(160, 22, 24, 6)
-      ctx.fillRect(166, 18, 14, 4)
+      ctx.fillRect(28, 16, 22, 6)
+      ctx.fillRect(33, 12, 12, 4)
+      ctx.fillRect(142, 14, 18, 5)
+      ctx.fillRect(146, 11, 10, 3)
+      ctx.fillRect(236, 20, 26, 6)
+      ctx.fillRect(242, 16, 14, 4)
+      // Pajaritos lejanos sutiles
+      ctx.fillStyle = palette.bosque
+      ctx.fillRect(92, 18, 2, 1)
+      ctx.fillRect(94, 19, 2, 1)
+      ctx.fillRect(96, 18, 2, 1)
+      ctx.fillRect(204, 12, 2, 1)
+      ctx.fillRect(206, 13, 2, 1)
+      ctx.fillRect(208, 12, 2, 1)
     }
 
     // 2. Banda de tierra alta / bosque de fondo (fila 1 de la grilla)
     ctx.fillStyle = palette.bosque
-    ctx.fillRect(0, 50, SCENE_W * 2, 4)
-    for (let bx = 0; bx < SCENE_W * 2; bx += 18) {
-      ctx.fillRect(bx + 2, 46, 14, 6)
-      ctx.fillRect(bx + 4, 44, 10, 3)
+    ctx.fillRect(0, 52, W, 4)
+    for (let bx = 0; bx < W; bx += 18) {
+      ctx.fillRect(bx + 2, 47, 14, 7)
+      ctx.fillRect(bx + 4, 44, 10, 4)
+    }
+    // Luces de musgo sobre los arbustos
+    ctx.fillStyle = palette.musgo
+    for (let bx = 0; bx < W; bx += 36) {
+      ctx.fillRect(bx + 6, 46, 6, 3)
+      ctx.fillRect(bx + 24, 48, 5, 2)
     }
     ctx.fillStyle = world.foliageColor
-    ctx.fillRect(0, 52, SCENE_W * 2, 34)
+    ctx.fillRect(0, 54, W, 38)
+
     // Detallitos de flores silvestres en la tierra alta
     ctx.fillStyle = palette.crema
     ctx.fillRect(24, 62, 2, 2)
     ctx.fillRect(96, 68, 2, 2)
     ctx.fillRect(180, 60, 2, 2)
-    ctx.fillRect(244, 64, 2, 2)
-    ctx.fillStyle = palette.acento
+    ctx.fillRect(256, 64, 2, 2)
+    ctx.fillRect(298, 60, 2, 2)
+    ctx.fillStyle = palette.sol
     ctx.fillRect(58, 66, 2, 2)
     ctx.fillRect(138, 58, 2, 2)
-    ctx.fillRect(212, 70, 2, 2)
+    ctx.fillRect(220, 70, 2, 2)
+    ctx.fillStyle = palette.acento
+    ctx.fillRect(40, 70, 2, 2)
+    ctx.fillRect(274, 68, 2, 2)
+
     // Piedras pequeñas en el fondo
     ctx.fillStyle = palette.azulNiebla
-    ctx.fillRect(42, 74, 6, 3)
-    ctx.fillRect(44, 72, 4, 2)
-    ctx.fillRect(160, 70, 8, 4)
-    ctx.fillRect(162, 68, 5, 2)
+    ctx.fillRect(42, 76, 6, 3)
+    ctx.fillRect(44, 74, 4, 2)
+    ctx.fillRect(164, 72, 8, 4)
+    ctx.fillRect(166, 70, 5, 2)
+    ctx.fillRect(284, 76, 6, 3)
     // Hongitos de fondo sutiles
     ctx.fillStyle = palette.musgo
-    ctx.fillRect(72, 76, 4, 6)
-    ctx.fillRect(70, 76, 8, 3)
+    ctx.fillRect(74, 78, 4, 6)
+    ctx.fillRect(72, 78, 8, 3)
     ctx.fillStyle = palette.crema
-    ctx.fillRect(72, 74, 4, 2)
-    ctx.fillRect(192, 72, 4, 6)
-    ctx.fillRect(190, 72, 8, 3)
+    ctx.fillRect(74, 76, 4, 2)
+    ctx.fillRect(204, 74, 4, 6)
+    ctx.fillRect(202, 74, 8, 3)
     ctx.fillStyle = palette.acento
-    ctx.fillRect(192, 70, 4, 2)
+    ctx.fillRect(204, 72, 4, 2)
 
-    // 3. Estanque de agua (filas 2 y 3)
-    // Borde exterior ribereño
+    // 3. Estanque de agua (filas 2, 3 y 4)
     ctx.fillStyle = palette.bosque
     ctx.beginPath()
-    ctx.ellipse(SCENE_W, 137, 133, 49, 0, 0, Math.PI * 2)
+    ctx.ellipse(SCENE_W, 144, 150, 54, 0, 0, Math.PI * 2)
     ctx.fill()
     ctx.fillStyle = palette.musgo
     ctx.beginPath()
-    ctx.ellipse(SCENE_W, 137, 130, 46, 0, 0, Math.PI * 2)
+    ctx.ellipse(SCENE_W, 144, 147, 51, 0, 0, Math.PI * 2)
     ctx.fill()
 
     // Masa de agua principal
     ctx.fillStyle = world.waterColor
     ctx.beginPath()
-    ctx.ellipse(SCENE_W, 137, 126, 43, 0, 0, Math.PI * 2)
+    ctx.ellipse(SCENE_W, 144, 143, 48, 0, 0, Math.PI * 2)
     ctx.fill()
 
     // Suaves reflejos y ondas de agua animadas
     const waveT = timestamp * 0.002
     ctx.fillStyle = palette.turquesa
-    ctx.fillRect(40 + Math.sin(waveT) * 4, 120, 22, 2)
-    ctx.fillRect(180 + Math.sin(waveT + 1) * 5, 126, 26, 2)
-    ctx.fillRect(60 + Math.sin(waveT + 2) * 4, 150, 18, 2)
-    ctx.fillRect(195 + Math.sin(waveT + 3) * 5, 156, 24, 2)
+    ctx.fillRect(42 + Math.sin(waveT) * 4, 122, 24, 2)
+    ctx.fillRect(194 + Math.sin(waveT + 1) * 5, 128, 28, 2)
+    ctx.fillRect(62 + Math.sin(waveT + 2) * 4, 156, 20, 2)
+    ctx.fillRect(216 + Math.sin(waveT + 3) * 5, 162, 26, 2)
 
     ctx.fillStyle = palette.celesteAgua
-    ctx.fillRect(90 + Math.cos(waveT) * 3, 114, 16, 1)
-    ctx.fillRect(150 + Math.cos(waveT + 2) * 3, 162, 20, 1)
-    // Ondas extra para más vida
-    ctx.fillRect(110 + Math.sin(waveT + 0.5) * 3, 134, 12, 1)
-    ctx.fillRect(220 + Math.cos(waveT + 1.5) * 3, 142, 14, 1)
+    ctx.fillRect(98 + Math.cos(waveT) * 3, 114, 18, 1)
+    ctx.fillRect(160 + Math.cos(waveT + 2) * 3, 170, 22, 1)
+    ctx.fillRect(116 + Math.sin(waveT + 0.5) * 3, 138, 14, 1)
+    ctx.fillRect(242 + Math.cos(waveT + 1.5) * 3, 146, 16, 1)
+    // Brillos chiquitos en el agua
+    ctx.fillStyle = palette.crema
+    ctx.fillRect(80, 126, 2, 1)
+    ctx.fillRect(230, 136, 2, 1)
 
-    // Onda concéntrica tenue bajo el nenúfar
+    // Onda concéntrica tenue bajo el nenúfar (centrada en el sapo)
     ctx.strokeStyle = palette.turquesa
     ctx.lineWidth = 1
     ctx.beginPath()
-    ctx.ellipse(SCENE_W, 152, 38 + Math.sin(waveT * 1.5) * 2, 10, 0, 0, Math.PI * 2)
+    ctx.ellipse(SCENE_W, 178, 38 + Math.sin(waveT * 1.5) * 2, 10, 0, 0, Math.PI * 2)
     ctx.stroke()
 
-    // Juncos a los costados del estanque (animados suavemente)
-    ctx.fillStyle = palette.bosque
+    // Juncos y totoras a los costados del estanque
     const junkSwayL = Math.sin(waveT * 0.8) * 1
-    ctx.fillRect(32 + junkSwayL, 108, 2, 22) // junco izq A
-    ctx.fillRect(44 + junkSwayL, 112, 2, 18) // junco izq B
-    ctx.fillRect(238 - junkSwayL, 110, 2, 20) // junco der A
-    ctx.fillRect(252 - junkSwayL, 106, 2, 24) // junco der B
+    ctx.fillStyle = palette.bosque
+    ctx.fillRect(26 + junkSwayL, 112, 2, 24)
+    ctx.fillRect(38 + junkSwayL, 116, 2, 20)
+    ctx.fillRect(280 - junkSwayL, 114, 2, 22)
+    ctx.fillRect(294 - junkSwayL, 110, 2, 26)
+    ctx.fillStyle = palette.acento
+    ctx.fillRect(25 + junkSwayL, 110, 4, 5)
+    ctx.fillRect(293 - junkSwayL, 108, 4, 5)
     ctx.fillStyle = palette.salvia
-    ctx.fillRect(30 + junkSwayL, 106, 6, 4) // cabecita junco izq A
-    ctx.fillRect(42 + junkSwayL, 110, 6, 4) // cabecita junco izq B
-    ctx.fillRect(236 - junkSwayL, 108, 6, 4) // cabecita junco der A
-    ctx.fillRect(250 - junkSwayL, 104, 6, 4) // cabecita junco der B
+    ctx.fillRect(36 + junkSwayL, 114, 6, 4)
+    ctx.fillRect(278 - junkSwayL, 112, 6, 4)
 
-    // 4. Banda de tierra baja / primer plano (fila 4)
+    // 4. Banda de tierra baja / primer plano (filas 5 y 6)
     ctx.fillStyle = world.foliageColor
-    ctx.fillRect(0, 184, SCENE_W * 2, 36)
+    ctx.fillRect(0, 194, W, H - 194)
+
+    // Parches suaves de musgo en primer plano
+    ctx.fillStyle = palette.musgo
+    ctx.fillRect(14, 214, 34, 8)
+    ctx.fillRect(18, 212, 24, 4)
+    ctx.fillRect(252, 224, 42, 10)
+    ctx.fillRect(258, 222, 28, 4)
+    ctx.fillRect(128, 244, 46, 8)
 
     // Briznas de hierba silvestre en el borde inferior del estanque
     ctx.fillStyle = palette.bosque
-    for (let gx = 0; gx < SCENE_W * 2; gx += 8) {
-      ctx.fillRect(gx + 2, 182, 3, 4)
-      ctx.fillRect(gx + 4, 180, 2, 4)
+    for (let gx = 0; gx < W; gx += 8) {
+      ctx.fillRect(gx + 2, 192, 3, 4)
+      ctx.fillRect(gx + 4, 190, 2, 4)
     }
     ctx.fillStyle = palette.salvia
-    for (let gx = 0; gx < SCENE_W * 2; gx += 12) {
-      ctx.fillRect(gx + 1, 183, 2, 3)
+    for (let gx = 0; gx < W; gx += 12) {
+      ctx.fillRect(gx + 1, 193, 2, 3)
     }
-    // Flores pequeñas en la tierra baja
+
+    // Margaritas y flores pequeñas en la tierra baja
+    const daisies = [
+      { x: 56, y: 208 },
+      { x: 188, y: 204 },
+      { x: 244, y: 248 },
+      { x: 88, y: 250 },
+    ]
+    for (const d of daisies) {
+      ctx.fillStyle = palette.crema
+      ctx.fillRect(d.x - 1, d.y, 3, 1)
+      ctx.fillRect(d.x, d.y - 1, 1, 3)
+      ctx.fillStyle = palette.sol
+      ctx.fillRect(d.x, d.y, 1, 1)
+    }
     ctx.fillStyle = palette.acento
-    ctx.fillRect(30, 196, 2, 2)
-    ctx.fillRect(84, 200, 2, 2)
-    ctx.fillRect(140, 192, 2, 2)
-    ctx.fillRect(216, 198, 2, 2)
-    ctx.fillRect(262, 193, 2, 2)
-    ctx.fillStyle = palette.crema
-    ctx.fillRect(56, 194, 2, 2)
-    ctx.fillRect(118, 202, 2, 2)
-    ctx.fillRect(188, 190, 2, 2)
-    ctx.fillRect(238, 200, 2, 2)
+    ctx.fillRect(30, 228, 2, 2)
+    ctx.fillRect(146, 218, 2, 2)
+    ctx.fillRect(216, 214, 2, 2)
+    ctx.fillRect(288, 206, 2, 2)
+    ctx.fillRect(172, 256, 2, 2)
 
     // Piedritas lisas en los rincones
     ctx.fillStyle = palette.azulNiebla
-    ctx.fillRect(16, 204, 6, 4)
-    ctx.fillRect(18, 202, 4, 2)
-    ctx.fillRect(256, 206, 7, 4)
-    ctx.fillRect(258, 204, 4, 2)
-    // Piedra adicional en el centro-derecha
-    ctx.fillRect(102, 208, 5, 3)
-    ctx.fillRect(104, 206, 3, 2)
+    ctx.fillRect(16, 248, 8, 4)
+    ctx.fillRect(18, 246, 5, 2)
+    ctx.fillRect(286, 250, 9, 4)
+    ctx.fillRect(288, 248, 5, 2)
+    ctx.fillRect(106, 232, 6, 3)
+    ctx.fillRect(108, 230, 4, 2)
     ctx.fillStyle = palette.tinta
-    ctx.fillRect(16, 208, 6, 1)
-    ctx.fillRect(256, 210, 7, 1)
-    ctx.fillRect(102, 211, 5, 1)
+    ctx.fillRect(16, 252, 8, 1)
+    ctx.fillRect(286, 254, 9, 1)
+    ctx.fillRect(106, 235, 6, 1)
 
     // 5. Dibujar decoraciones colocadas en la grilla
-    const CELL_W = (SCENE_W * 2) / GARDEN_GRID_COLS // 56px con 5 cols
-    const CELL_H = (SCENE_H * 2) / GARDEN_GRID_ROWS // ≈36.67px con 6 filas
+    const CELL_W = W / GARDEN_GRID_COLS // 40px con 8 cols
+    const CELL_H = H / GARDEN_GRID_ROWS // ≈38.57px con 7 filas
 
     for (const dec of gardenState.placedDecorations) {
       const inst = decorationInstances.get(dec.id)
@@ -1390,8 +1442,8 @@ export function renderJardin(container: HTMLElement): () => void {
       }
     }
 
-    // 6. Nenúfar y Sapo Protagonista (en el centro: x=3, y=4)
-    const padX = Math.round(3 * CELL_W + (CELL_W - 56) / 2)
+    // 6. Nenúfar y Sapo Protagonista (centrados en el estanque)
+    const padX = Math.round(SCENE_W - 28)
     const padY = Math.round(4 * CELL_H + (CELL_H - 24) / 2)
     drawSprite(ctx, instPad, padX, padY, 2)
 
@@ -1459,7 +1511,7 @@ export function renderJardin(container: HTMLElement): () => void {
         const terrain = getCellTerrain(c, r)
         cellBtn.title = `Fila ${r + 1}, Columna ${c + 1} (${terrain})`
 
-        // Celda central reservada para el sapo y nenúfar (col=3, fila=4 en grilla 7×6)
+        // Celda central reservada para el sapo y nenúfar (col=3, fila=4 en grilla 8×7)
         if (c === 3 && r === 4) {
           cellBtn.classList.add('center-frog')
           cellBtn.disabled = true

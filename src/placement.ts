@@ -9,32 +9,30 @@
 
 import type { CatalogItem, TerrainType } from './catalog'
 
-export const GARDEN_GRID_COLS = 7
-export const GARDEN_GRID_ROWS = 6
+export const GARDEN_GRID_COLS = 8
+export const GARDEN_GRID_ROWS = 7
 
 export interface PlacedDecoration {
   /** Identificador único de la instancia colocada */
   id: string
   /** ID del catálogo que referencia */
   catalogId: string
-  /** Columna (0 a 6) */
+  /** Columna (0 a 7) */
   x: number
-  /** Fila (0 a 5) */
+  /** Fila (0 a 6) */
   y: number
 }
 
 /**
- * Mapa de terreno por defecto de la grilla del jardín:
- * - Fila 0: Cielo (estrellas, nubes, luna)
+ * Mapa de terreno por defecto de la grilla del jardín (8×7):
+ * - Fila 0: Cielo (estrellas, nubes, luna, arcoíris)
  * - Fila 1: Tierra alta / fondo de vegetación
- * - Fila 2: Agua (estanque superior)
- * - Fila 3: Agua (estanque inferior)
- * - Fila 4: Agua baja / nenúfar
- * - Fila 5: Tierra baja / primer plano con musgo
+ * - Filas 2, 3, 4: Agua (estanque + nenúfar del sapo)
+ * - Filas 5, 6: Tierra baja / primer plano con musgo y flores
  */
 export function getCellTerrain(_x: number, y: number): TerrainType {
   if (y === 0) return 'cielo'
-  if (y === 1 || y === 5) return 'tierra'
+  if (y === 1 || y === 5 || y === 6) return 'tierra'
   return 'agua'
 }
 

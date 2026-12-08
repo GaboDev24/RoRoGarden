@@ -33,6 +33,15 @@ export interface WhatsNewEntry {
  */
 export const WHATS_NEW_ENTRIES: WhatsNewEntry[] = [
   {
+    id: 'jardin-grande-v3',
+    emoji: '🌿',
+    title: 'Un jardín más grande',
+    description:
+      'Ampliamos el jardín con más espacio para decorar, más detalles en el estanque ' +
+      'y nuevas cositas y ropita para tu sapito.',
+    dismissLabel: '¡Qué lindo!',
+  },
+  {
     id: 'wardrobe-v2',
     emoji: '🍄',
     title: 'Más ropita para tu sapito',
