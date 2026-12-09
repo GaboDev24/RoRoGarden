@@ -1653,7 +1653,10 @@ export function renderJardin(container: HTMLElement): () => void {
   vestirPanel.className = 'vestir-panel'
   vestirPanel.style.display = 'none'
 
-  const updateVestirPanel = () => {
+  const updateVestirPanel = (preserveScroll = true) => {
+    const prevRow = vestirPanel.querySelector<HTMLElement>('.vestir-items-row')
+    const prevScrollLeft = preserveScroll && prevRow ? prevRow.scrollLeft : 0
+
     vestirPanel.innerHTML = ''
     const hint = document.createElement('span')
     hint.style.cssText = 'font-family: var(--font-pixel); font-size: 0.5625rem; color: var(--color-bosque); line-height: 1.4;'
@@ -1670,7 +1673,7 @@ export function renderJardin(container: HTMLElement): () => void {
       tabBtn.textContent = hasEquipped ? `${label} ✓` : label
       tabBtn.addEventListener('click', () => {
         activeWardrobeSlot = slot
-        updateVestirPanel()
+        updateVestirPanel(false)
       })
       tabsRow.appendChild(tabBtn)
     }
@@ -1737,6 +1740,9 @@ export function renderJardin(container: HTMLElement): () => void {
       itemsRow.appendChild(btn)
     }
     vestirPanel.appendChild(itemsRow)
+    if (prevScrollLeft > 0) {
+      itemsRow.scrollLeft = prevScrollLeft
+    }
 
     const doneBtn = document.createElement('button')
     doneBtn.type = 'button'
