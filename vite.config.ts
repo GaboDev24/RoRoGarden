@@ -7,7 +7,9 @@ export default defineConfig({
   plugins: [
     VitePWA({
       // Modo autoUpdate: actualiza automáticamente los dispositivos instalados
+      // Registro manual en main.ts para usar updateViaCache: 'none'
       registerType: 'autoUpdate',
+      injectRegister: false,
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'RoRoGarden',
@@ -17,8 +19,8 @@ export default defineConfig({
         theme_color: '#BFE6EE',
         background_color: '#D9F2E6',
         display: 'standalone',
-        start_url: '/',
-        scope: '/',
+        start_url: './',
+        scope: './',
         icons: [
           {
             src: 'pwa-192.png',
@@ -49,21 +51,21 @@ export default defineConfig({
             name: 'Check-in',
             short_name: 'Check-in',
             description: '¿Cómo llegás hoy?',
-            url: '/#/checkin',
+            url: './#/checkin',
             icons: [{ src: 'pwa-192.png', sizes: '192x192' }],
           },
           {
             name: 'Una pausa',
             short_name: 'Pausa',
             description: 'Micro-desafíos y respiración',
-            url: '/#/pausa',
+            url: './#/pausa',
             icons: [{ src: 'pwa-192.png', sizes: '192x192' }],
           },
           {
             name: 'Cerrar el día',
             short_name: 'Diario',
             description: 'Escribí cómo terminó el día',
-            url: '/#/diario',
+            url: './#/diario',
             icons: [{ src: 'pwa-192.png', sizes: '192x192' }],
           },
         ],

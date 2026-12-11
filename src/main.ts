@@ -182,6 +182,7 @@ function navigate(): void {
 if ('serviceWorker' in navigator) {
   const hadController = !!navigator.serviceWorker.controller
   let isReloading = false
+  let swRegistration: ServiceWorkerRegistration | null = null
 
   // 1) Cuando un nuevo SW reemplaza al anterior, recargar para aplicar la versión nueva
   navigator.serviceWorker.addEventListener('controllerchange', () => {
@@ -193,44 +194,126 @@ if ('serviceWorker' in navigator) {
     }
   })
 
-  // 2) Al abrir la app y al volver desde segundo plano, buscar actualizaciones
+  // 2) Registrar SW explícitamente con updateViaCache: 'none' para evitar caché HTTP de sw.js
+  const registerAndWatchSW = async () => {
+    try {
+      const reg = await navigator.serviceWorker.register('./sw.js', {
+        scope: './',
+        updateViaCache: 'none',
+      })
+      swRegistration = reg
+
+      // Si ya hay un SW esperando, activarlo de inmediato
+      if (reg.waiting && navigator.serviceWorker.controller) {
+        reg.waiting.postMessage({ type: 'SKIP_WAITING' })
+      }
+
+      reg.addEventListener('updatefound', () => {
+        const installing = reg.installing
+        if (!installing) return
+        installing.addEventListener('statechange', () => {
+          if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+            // Si quedó en espera por cualquier motivo, forzar activación
+            if (reg.waiting) {
+              reg.waiting.postMessage({ type: 'SKIP_WAITING' })
+            }
+            document.dispatchEvent(new CustomEvent('swUpdated'))
+          }
+        })
+      })
+
+      // Comprobar si hay nueva versión apenas carga
+      reg.update().catch(() => { /* sin red, ignorar */ })
+    } catch {
+      /* En modo dev o sin soporte SW, ignorar silenciosamente */
+    }
+  }
+
+  if (document.readyState === 'complete') {
+    registerAndWatchSW()
+  } else {
+    window.addEventListener('load', () => { registerAndWatchSW() }, { once: true })
+  }
+
+  // 3) Al volver desde segundo plano o recuperar conexión, buscar actualizaciones
   const checkForSwUpdate = () => {
-    navigator.serviceWorker.ready.then((registration) => {
+    const target = swRegistration
+      ? Promise.resolve(swRegistration)
+      : navigator.serviceWorker.ready
+    target.then((registration) => {
       registration.update().catch(() => { /* sin red, ignorar silenciosamente */ })
     }).catch(() => { /* SW no disponible, ignorar */ })
   }
-
-  checkForSwUpdate()
 
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
       checkForSwUpdate()
     }
   })
+  window.addEventListener('online', checkForSwUpdate)
 
-  // 3) Exponer helper global para que Ajustes.ts pueda disparar una comprobación manual
+  // 4) Exponer helper global para que Ajustes.ts pueda disparar una comprobación manual
   ;(window as any).__swCheckUpdate = async (): Promise<'up-to-date' | 'available' | 'error'> => {
     try {
-      const registration = await navigator.serviceWorker.ready
+      const registration =
+        swRegistration ??
+        (await navigator.serviceWorker.getRegistration('./')) ??
+        (await navigator.serviceWorker.ready)
+
       await registration.update()
-      // Dar tiempo al navegador para detectar el nuevo SW
-      return new Promise((resolve) => {
-        setTimeout(() => {
-          const hasWaiting = !!registration.waiting
-          resolve(hasWaiting ? 'available' : 'up-to-date')
-        }, 2000)
+
+      if (registration.waiting) {
+        return 'available'
+      }
+
+      // Si hay un SW instalándose ahora mismo, esperar a que termine de descargar
+      const trackWorker = (worker: ServiceWorker): Promise<'up-to-date' | 'available'> =>
+        new Promise((resolve) => {
+          const timer = setTimeout(() => resolve('available'), 8000)
+          worker.addEventListener('statechange', () => {
+            if (worker.state === 'installed' || worker.state === 'activated') {
+              clearTimeout(timer)
+              resolve('available')
+            } else if (worker.state === 'redundant') {
+              clearTimeout(timer)
+              resolve('up-to-date')
+            }
+          })
+        })
+
+      if (registration.installing) {
+        return await trackWorker(registration.installing)
+      }
+
+      // Dar un breve margen por si updatefound se dispara justo después de update()
+      return await new Promise((resolve) => {
+        const onUpdateFound = () => {
+          clearTimeout(idleTimer)
+          if (registration.installing) {
+            trackWorker(registration.installing).then(resolve)
+          } else {
+            resolve('available')
+          }
+        }
+        const idleTimer = setTimeout(() => {
+          registration.removeEventListener('updatefound', onUpdateFound)
+          resolve(registration.waiting ? 'available' : 'up-to-date')
+        }, 1500)
+        registration.addEventListener('updatefound', onUpdateFound, { once: true })
       })
     } catch {
       return 'error'
     }
   }
 
-  // 4) Exponer helper para activar el SW en espera (skipWaiting + reload)
+  // 5) Exponer helper para activar el SW en espera (skipWaiting + reload)
   ;(window as any).__swApplyUpdate = () => {
-    navigator.serviceWorker.ready.then((registration) => {
+    const target = swRegistration
+      ? Promise.resolve(swRegistration)
+      : navigator.serviceWorker.ready
+    target.then((registration) => {
       if (registration.waiting) {
         registration.waiting.postMessage({ type: 'SKIP_WAITING' })
-        // Esperar a que el controllerchange dispare antes de recargar
         navigator.serviceWorker.addEventListener('controllerchange', () => {
           window.location.reload()
         }, { once: true })
